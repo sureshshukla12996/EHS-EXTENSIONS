@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "EHS PRIVATE EXTENSIONS",
+  "version": "1.0.0",
+  "description": "EHS Private Extensions Dashboard – manage folders, tasks, daily/weekly/monthly data with persistent storage.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "EHS PRIVATE EXTENSIONS",
+    "default_icon": {
+      "16": "assets/logo.png",
+      "48": "assets/logo.png",
+      "128": "assets/logo.png"
+    }
+  },
+  "icons": {
+    "16": "assets/logo.png",
+    "48": "assets/logo.png",
+    "128": "assets/logo.png"
+  }
+}

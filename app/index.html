@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EHS PRIVATE EXTENSIONS</title>
+  <link rel="icon" href="../assets/logo.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <img src="../assets/logo.png" alt="EHS Logo" class="header-logo" />
+      <span class="header-title">EHS PRIVATE EXTENSIONS</span>
+    </div>
+
+    <nav class="header-nav">
+      <button class="nav-btn active" data-view="home">Home</button>
+      <button class="nav-btn" data-view="daily">Daily Data</button>
+      <button class="nav-btn" data-view="weekly">Weekly Data</button>
+      <button class="nav-btn" data-view="monthly">Monthly Data</button>
+      <button class="nav-btn nav-btn--add" id="addFolderBtn">＋ Add New Folder</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="action-btn" id="exportBtn" title="Export data">⬇ Export</button>
+      <label class="action-btn" title="Import data" id="importLabel">
+        ⬆ Import
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </label>
+    </div>
+  </header>
+
+  <!-- ── MAIN CONTENT ───────────────────────────────────────────────────── -->
+  <main class="main" id="mainContent">
+
+    <!-- HOME VIEW -->
+    <section class="view" id="view-home">
+      <div class="view-header">
+        <h2 class="view-title">Home</h2>
+        <div class="view-header-actions">
+          <button class="btn btn--primary" id="homeAddFolderBtn">＋ New Folder</button>
+        </div>
+      </div>
+      <div class="folder-grid" id="folderGrid">
+        <!-- Folders rendered by JS -->
+      </div>
+      <div class="empty-state" id="homeEmpty">
+        <div class="empty-icon">📁</div>
+        <p>No folders yet. Click <strong>Add New Folder</strong> to get started.</p>
+      </div>
+    </section>
+
+    <!-- DAILY VIEW -->
+    <section class="view hidden" id="view-daily">
+      <div class="view-header">
+        <h2 class="view-title">Daily Data – <span id="dailyDate"></span></h2>
+        <div class="view-header-actions">
+          <button class="btn btn--primary" id="dailyAddTaskBtn">＋ Add Task</button>
+          <button class="btn btn--secondary" id="dailyAddFolderBtn">＋ New Folder</button>
+        </div>
+      </div>
+      <div class="task-list" id="dailyTaskList"></div>
+      <div class="empty-state" id="dailyEmpty">
+        <div class="empty-icon">✅</div>
+        <p>No tasks for today. Click <strong>Add Task</strong> to begin.</p>
+      </div>
+    </section>
+
+    <!-- WEEKLY VIEW -->
+    <section class="view hidden" id="view-weekly">
+      <div class="view-header">
+        <h2 class="view-title">Weekly Data – <span id="weeklyRange"></span></h2>
+        <div class="view-header-actions">
+          <button class="btn btn--primary" id="weeklyAddTaskBtn">＋ Add Task</button>
+          <button class="btn btn--secondary" id="weeklyAddFolderBtn">＋ New Folder</button>
+        </div>
+      </div>
+      <div class="task-list" id="weeklyTaskList"></div>
+      <div class="empty-state" id="weeklyEmpty">
+        <div class="empty-icon">📅</div>
+        <p>No tasks this week. Click <strong>Add Task</strong> to begin.</p>
+      </div>
+    </section>
+
+    <!-- MONTHLY VIEW -->
+    <section class="view hidden" id="view-monthly">
+      <div class="view-header">
+        <h2 class="view-title">Monthly Data – <span id="monthlyRange"></span></h2>
+        <div class="view-header-actions">
+          <button class="btn btn--primary" id="monthlyAddTaskBtn">＋ Add Task</button>
+          <button class="btn btn--secondary" id="monthlyAddFolderBtn">＋ New Folder</button>
+        </div>
+      </div>
+      <div class="task-list" id="monthlyTaskList"></div>
+      <div class="empty-state" id="monthlyEmpty">
+        <div class="empty-icon">🗓️</div>
+        <p>No tasks this month. Click <strong>Add Task</strong> to begin.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── AUTO-EXPORT BAR ────────────────────────────────────────────────── -->
+  <div class="auto-export-bar">
+    <span class="auto-export-label">Auto Export</span>
+    <label class="toggle-switch" title="Auto-download on every change">
+      <input type="checkbox" id="autoDownloadToggle" />
+      <span class="toggle-thumb"></span>
+    </label>
+    <span class="auto-export-hint" id="autoExportHint">Auto-download OFF</span>
+    <button class="action-btn action-btn--small" id="downloadLatestBtn">⬇ Download latest backup</button>
+    <span class="auto-export-ts" id="autoExportTs"></span>
+  </div>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <span>Made by <strong>@Dhiraj Nishad</strong></span>
+  </footer>
+
+  <!-- ── MODALS ─────────────────────────────────────────────────────────── -->
+
+  <!-- Add/Edit Folder Modal -->
+  <div class="modal-overlay hidden" id="folderModal">
+    <div class="modal">
+      <h3 class="modal-title" id="folderModalTitle">New Folder</h3>
+      <label class="modal-label">Folder Name
+        <input class="modal-input" type="text" id="folderNameInput" placeholder="e.g. Project Alpha" maxlength="60" />
+      </label>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" id="folderModalCancel">Cancel</button>
+        <button class="btn btn--primary" id="folderModalSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay hidden" id="taskModal">
+    <div class="modal">
+      <h3 class="modal-title" id="taskModalTitle">New Task</h3>
+      <label class="modal-label">Task Title
+        <input class="modal-input" type="text" id="taskTitleInput" placeholder="Describe the task…" maxlength="120" />
+      </label>
+      <label class="modal-label">Notes (optional)
+        <textarea class="modal-input modal-textarea" id="taskNotesInput" placeholder="Additional notes…" maxlength="500"></textarea>
+      </label>
+      <label class="modal-label">Status
+        <select class="modal-input" id="taskStatusInput">
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </label>
+      <div class="modal-footer">
+        <button class="btn btn--ghost" id="taskModalCancel">Cancel</button>
+        <button class="btn btn--primary" id="taskModalSave">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder Detail Modal -->
+  <div class="modal-overlay hidden" id="folderDetailModal">
+    <div class="modal modal--wide">
+      <div class="modal-top">
+        <h3 class="modal-title" id="folderDetailTitle">Folder</h3>
+        <button class="btn btn--ghost modal-close" id="folderDetailClose">✕</button>
+      </div>
+      <div class="folder-detail-actions">
+        <button class="btn btn--primary" id="folderAddTaskBtn">＋ Add Task</button>
+      </div>
+      <div class="task-list" id="folderTaskList"></div>
+      <div class="empty-state" id="folderTaskEmpty">
+        <div class="empty-icon">📝</div>
+        <p>No tasks in this folder yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
